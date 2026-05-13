@@ -215,6 +215,5 @@ The AI enrichment engine source code (`src/ai/app.py`) is not included in this p
 
 ## Author
 
-Mohammed Alenizi (461107525)
-Majmaah University, College of Sciences and Humanities in Rumah
-Supervisor: Dr. Fayez Alharbi
+Mohammed
+Majmaah University
