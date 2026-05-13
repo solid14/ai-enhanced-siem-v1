@@ -1,0 +1,138 @@
+version: "3.9"
+
+networks:
+  siem_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+
+services:
+  firewall:
+    build: ./src/firewall
+    container_name: firewall
+    cap_add:
+      - NET_ADMIN
+    networks:
+      siem_net:
+        ipv4_address: 172.20.0.254
+    ports:
+      - "8080:80"
+      - "2222:2222"
+    depends_on:
+      - waf
+      - linuxhost
+
+  waf:
+    image: owasp/modsecurity-crs:nginx-alpine
+    container_name: waf
+    environment:
+      - BACKEND=http://webapp:5000
+      - MODSEC_RULE_ENGINE=On
+      - MODSEC_AUDIT_LOG=/var/log/modsec_audit.log
+      - ERRORLOG=/dev/stderr
+      - ACCESSLOG=/dev/stdout
+      - NGINX_ALWAYS_TLS_REDIRECT=off
+      - PORT=8080
+      - PROXY=1
+      - NGINX_ENVSUBST_OUTPUT_DIR=/etc/nginx
+    networks:
+      siem_net:
+        ipv4_address: 172.20.0.10
+    depends_on:
+      - webapp
+
+  webapp:
+    build: ./src/webapp
+    container_name: webapp
+    environment:
+      - DB_USER=root
+      - DB_PASS=rootpass
+      - DB_HOST=db
+      - DB_NAME=webapp
+      - AI_HOST=ai
+      - AI_SYSLOG_PORT=514
+      - FLASK_SECRET=super-secret-lab-key
+    networks:
+      siem_net:
+        ipv4_address: 172.20.0.20
+    depends_on:
+      - db
+      - ai
+
+  db:
+    image: mysql:8.0
+    container_name: db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+    volumes:
+      - ./src/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data:/var/lib/mysql
+    networks:
+      siem_net:
+        ipv4_address: 172.20.0.30
+
+  ai:
+    build: ./src/ai
+    container_name: ai
+    env_file:
+      - .env
+    environment:
+      - LOGSTASH_URL=http://logstash:8080
+      - OPENAI_MODEL=gpt-4.1-mini
+      - AI_WORKER_COUNT=2
+    networks:
+      siem_net:
+        ipv4_address: 172.20.0.40
+
+  linuxhost:
+    build: ./src/linuxhost
+    container_name: linuxhost
+    networks:
+      siem_net:
+        ipv4_address: 172.20.0.70
+    depends_on:
+      - ai
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    networks:
+      siem_net:
+        ipv4_address: 172.20.0.50
+    ports:
+      - "9200:9200"
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.12.0
+    container_name: logstash
+    volumes:
+      - ./src/siem/logstash/pipeline:/usr/share/logstash/pipeline
+    networks:
+      siem_net:
+        ipv4_address: 172.20.0.55
+    depends_on:
+      - elasticsearch
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.12.0
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    networks:
+      siem_net:
+        ipv4_address: 172.20.0.60
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+
+volumes:
+  db_data:
+  es_data:

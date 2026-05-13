@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+  <section class="card">
+    <h2>Hello, {{ user.username }} 👋</h2>
+    <p class="muted">
+      Use the forms below to generate authentication, comment, and file upload events.
+      All of these events will be shipped to the AI engine and then into Elasticsearch.
+    </p>
+  </section>
+
+  <section class="card split-card">
+    <div class="split-column">
+      <h3>New comment</h3>
+      <form method="post" action="{{ url_for('add_comment') }}">
+        <label>
+          Comment
+          <textarea name="content" rows="4" placeholder="Share your thoughts..."></textarea>
+        </label>
+        <button class="btn primary" type="submit">Post comment</button>
+      </form>
+    </div>
+    <div class="split-column">
+      <h3>Upload a file</h3>
+      <form method="post" action="{{ url_for('upload_file') }}" enctype="multipart/form-data">
+        <label>
+          Choose file
+          <input type="file" name="file" required>
+        </label>
+        <button class="btn secondary" type="submit">Upload</button>
+      </form>
+      <p class="muted small">
+        Allowed types: txt, pdf, png, jpg, jpeg, gif.
+      </p>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h3>Recent comments</h3>
+      {% if comments %}
+        <ul class="item-list">
+          {% for c in comments %}
+            <li>
+              <span class="item-meta">
+                {{ c.user.username }} · {{ c.created_at.strftime("%Y-%m-%d %H:%M:%S") }}
+              </span>
+              <p>{{ c.content | e }}</p>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">No comments yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3>Recent uploads</h3>
+      {% if uploads %}
+        <ul class="item-list">
+          {% for u in uploads %}
+            <li>
+              <span class="item-meta">
+                {{ u.user.username }} · {{ u.created_at.strftime("%Y-%m-%d %H:%M:%S") }}
+              </span>
+              <p>
+                <a href="{{ url_for('uploaded_file', filename=u.filename) }}" target="_blank">
+                  {{ u.original_filename }}
+                </a>
+              </p>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">No files uploaded yet.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

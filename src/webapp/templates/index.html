@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-card">
+    <h1>Welcome to the SIEM Lab</h1>
+    <p>
+      This is a deliberately vulnerable-style training app that sends all of its
+      security-relevant events to an AI-enriched SIEM pipeline.
+    </p>
+    <div class="hero-actions">
+      <a class="btn primary" href="{{ url_for('login') }}">Log in</a>
+      <a class="btn secondary" href="{{ url_for('register') }}">Create account</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+Feature,Traditional SIEM,ML-Based SIEM,Our AI-Enhanced SIEM
+Detection Method,Static rules and signatures,Trained classifiers,LLM contextual analysis
+Enrichment,Basic (GeoIP and DNS),Feature vectors,Full natural language summary + recommendations
+False Positive Handling,Manual review,Automated scoring,Contextual explanation per alert
+Deployment Complexity,High (enterprise),Moderate,Low (Docker Compose)
+Cost,High ($150K+/year),Moderate,Low (API costs only)
+Adaptability,Rule updates needed,Retraining required,Immediate (prompt engineering)
+Contextual Intelligence,None,Limited,Full natural language context

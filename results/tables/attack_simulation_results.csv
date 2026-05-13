@@ -1,0 +1,5 @@
+Attack Type,Raw Log Context,AI Severity,Correct Classification,Actionable Output
+Brute Force (SSH),Minimal syslog entry,8/10,Yes,Yes
+SQL Injection (WAF),ModSecurity rule IDs only,9/10,Yes,Yes
+Sudo Privilege Escalation,Command denied message,7/10,Yes,Yes
+Malicious File Upload,Filename only,8/10,Yes,Yes
